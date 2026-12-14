@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Semana 8 · GP Natal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0f14;--card:#161921;--card2:#1c2030;--border:rgba(255,255,255,0.08);--text:#e8eaf0;--muted:#6b7390;--blue:#3b82f6;--amber:#f59e0b;--green:#22c55e;--red:#ef4444;--purple:#a855f7;--pink:#ec4899; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.5;max-width:480px;margin:0 auto;padding-bottom:60px;}
+  header{padding:28px 20px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .back{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-decoration:none;display:inline-block;margin-bottom:8px;}
+  .week-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--blue);text-transform:uppercase;margin-bottom:4px;}
+  header h1{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;letter-spacing:0.03em;}
+  header h1 span{color:var(--amber);}
+  .vol-chip{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:8px 14px;text-align:center;flex-shrink:0;}
+  .vol-chip .num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--amber);line-height:1;}
+  .vol-chip .unit{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;}
+  .week-strip{display:flex;gap:6px;padding:16px 20px 0;overflow-x:auto;scrollbar-width:none;}
+  .week-strip::-webkit-scrollbar{display:none;}
+  .day-btn{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:center;cursor:pointer;transition:all 0.15s;min-width:54px;}
+  .day-btn .dname{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+  .day-btn .dnum{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1.1;}
+  .day-btn .ddot{width:5px;height:5px;border-radius:50%;margin:4px auto 0;background:transparent;}
+  .day-btn.has-run .ddot{background:var(--blue);}
+  .day-btn.has-gym .ddot{background:var(--green);}
+  .day-btn.has-both .ddot{background:var(--amber);}
+  .day-btn.has-race .ddot{background:var(--pink);}
+  .day-btn.has-long .ddot{background:var(--amber);}
+  .day-btn.rest{opacity:0.4;}
+  .day-btn.active{background:var(--blue);border-color:var(--blue);}
+  .day-btn.active .dname,.day-btn.active .dnum{color:white;}
+  .day-btn.active .ddot{background:rgba(255,255,255,0.5);}
+  .week-progress{padding:12px 20px 0;display:flex;align-items:center;gap:10px;}
+  .prog-bar{flex:1;height:4px;background:var(--card2);border-radius:2px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--amber));border-radius:2px;transition:width 0.4s ease;}
+  .prog-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;}
+  .day-detail{padding:20px;}
+  .detail-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+  .detail-header h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.03em;line-height:1;}
+  .detail-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:3px;}
+  .tipo-badge{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;flex-shrink:0;}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .metric{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;}
+  .metric .m-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-family:'DM Mono',monospace;margin-bottom:6px;}
+  .metric .m-val{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;}
+  .metric .m-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+  .metric.blue{border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.07);}
+  .metric.amber{border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.07);}
+  .metric.green{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.07);}
+  .metric.red{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.07);}
+  .metric.purple{border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.07);}
+  .metric.blue .m-val{color:#60a5fa;}.metric.amber .m-val{color:#fbbf24;}.metric.green .m-val{color:#4ade80;}.metric.red .m-val{color:#f87171;}.metric.purple .m-val{color:#c084fc;}
+  .structure{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .structure h3{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;font-family:'DM Mono',monospace;margin-bottom:14px;}
+  .step{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border);}
+  .step:last-child{border-bottom:none;padding-bottom:0;}.step:first-child{padding-top:0;}
+  .step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;flex-shrink:0;margin-top:1px;}
+  .step-body .step-title{font-weight:600;font-size:14px;margin-bottom:2px;}
+  .step-body .step-desc{font-size:13px;color:var(--muted);line-height:1.4;}
+  .step-pace{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);white-space:nowrap;text-align:right;margin-top:2px;line-height:1;}
+  .step-pace small{display:block;font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;}
+  .notes{background:var(--card2);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+  .notes .n-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;font-family:'DM Mono',monospace;margin-bottom:10px;}
+  .note-item{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.4;}
+  .note-item:last-child{border-bottom:none;}.note-item .ni{flex-shrink:0;}.note-item strong{color:var(--text);}
+  .today-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:middle;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+  .milestone{background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.25);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--purple);display:flex;gap:10px;align-items:flex-start;}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="index.html">‹ Hub</a>
+  <div class="header-top">
+    <div>
+      <div class="week-label">Semana 8 · Mini taper + GP Natal</div>
+      <h1>14–20 <span>Dez</span></h1>
+    </div>
+    <div class="vol-chip">
+      <div class="num">~45</div>
+      <div class="unit">km total</div>
+    </div>
+  </div>
+</header>
+
+<div class="week-strip" id="weekStrip"></div>
+<div class="week-progress">
+  <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div class="prog-label" id="progLabel">0 / 45 km</div>
+</div>
+
+<div class="day-detail" id="dayDetail"></div>
+
+<script>
+const TOTAL_KM = 45;
+const days = [
+  {
+    id:0, name:"SEG", date:"14", full:"Segunda, 14 Dez",
+    type:"run", label:"Fácil", color:"blue", km:6,
+    metrics:[
+      {label:"Distância",val:"6",unit:"km",color:"blue"},
+      {label:"Ritmo",val:"6:15–6:30",unit:"/km",color:"amber"},
+      {label:"FC máx",val:"138",unit:"bpm",color:"red"},
+      {label:"Fase",val:"Mini taper",unit:"GP Natal no domingo",color:"green"},
+    ],
+    structure:[
+      {n:"1",label:"Corrida fácil",desc:"Dia a seguir ao ginásio. Solto, sem strides.",pace:"6:15–6:30",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+    ],
+    notes:[
+      {icon:"📊",text:"<strong>Semana 7 (~48 km):</strong> 6×800 m a 4:16-4:23 (FC 167-172) · 2×3 km a 4:34 / 4:31 (FC 162-170) · long 14 km a 6:19 (FC 131) · força: squat 40 kg×5 confortável. <strong>Alvo fixado: 45:30.</strong>"},
+    ]
+  },
+  {
+    id:1, name:"TER", date:"15", full:"Terça, 15 Dez",
+    type:"run", label:"5×1000 m a ritmo de prova (manhã)", color:"amber", km:10,
+    milestone:"Última sessão dura — fixar a sensação dos 4:33",
+    metrics:[
+      {label:"Distância",val:"~10",unit:"km",color:"blue"},
+      {label:"Repetições",val:"5×1000m",unit:"a 4:30–4:33/km",color:"amber"},
+      {label:"Recuperação",val:"2'",unit:"30 s a andar + trote",color:"green"},
+      {label:"FC esperada",val:"~165-168",unit:"bpm no fim",color:"red"},
+    ],
+    structure:[
+      {n:"1",label:"Aquecimento",desc:"2,5 km fáceis + 3 strides.",pace:"6:10–6:25",paceUnit:"/km",color:"#4ade80",bg:"rgba(34,197,94,0.12)"},
+      {n:"2",label:"5 × 1000 m",desc:"Ritmo de prova, constante. Percurso PLANO e com poucas curvas.",pace:"4:30–4:33",paceUnit:"/km",color:"#fbbf24",bg:"rgba(245,158,11,0.12)"},
+      {n:"R",label:"Recuperação 2 min",desc:"30 s a andar, depois trote muito lento.",pace:"7:00+",paceUnit:"/km",color:"#4ade80",bg:"rgba(34,197,94,0.12)"},
+      {n:"3",label:"Arrefecimento",desc:"2 km leves.",pace:"6:15–6:30",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+    ],
+    notes:[
+      {icon:"⚠️",text:"Não ir mais rápido que 4:30. O objetivo é afinar, não testar."},
+      {icon:"☀️",text:"De manhã (jantar com os sogros). Come qualquer coisa 1 h antes."},
+    ]
+  },
+  {
+    id:2, name:"QUA", date:"16", full:"Quarta, 16 Dez",
+    type:"run", label:"Fácil + Strides", color:"blue", km:6,
+    metrics:[
+      {label:"Distância",val:"6",unit:"km",color:"blue"},
+      {label:"Strides",val:"4×20s",unit:"90 s a andar",color:"purple"},
+      {label:"FC máx",val:"140",unit:"bpm",color:"red"},
+    ],
+    structure:[
+      {n:"1",label:"Corrida fácil + 4 strides",desc:"Solto.",pace:"6:15–6:30",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+    ],
+  },
+  {
+    id:3, name:"QUI", date:"17", full:"Quinta, 17 Dez",
+    type:"run", label:"Fácil + 4×200 m", color:"blue", km:6.5,
+    metrics:[
+      {label:"Distância",val:"~6,5",unit:"km",color:"blue"},
+      {label:"Acelerações",val:"4×200m",unit:"a ~4:15/km",color:"purple"},
+    ],
+    structure:[
+      {n:"1",label:"5 km fáceis",desc:"Solto.",pace:"6:15–6:30",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+      {n:"S",label:"4 × 200 m",desc:"Rápidos e soltos, só para acordar as pernas. 200 m a andar/trotar entre cada.",pace:"~4:15",paceUnit:"/km",color:"#c084fc",bg:"rgba(168,85,247,0.12)"},
+    ],
+  },
+  {
+    id:4, name:"SEX", date:"18", full:"Sexta, 18 Dez",
+    type:"gym", label:"Descanso + kit", color:"green", km:0,
+    notes:[
+      {icon:"😴",text:"Descanso total. <strong>A noite de sexta é a mais importante.</strong>"},
+      {icon:"🧳",text:"Levantar o dorsal (confirma local e horário) · preparar: Adios Pro 4 · banda (elétrodos) · relógio carregado com alertas de FC · 1 gel (opcional) · roupa para a partida."},
+    ]
+  },
+  {
+    id:5, name:"SÁB", date:"19", full:"Sábado, 19 Dez",
+    type:"run", label:"Shakeout", color:"blue", km:4,
+    metrics:[
+      {label:"Corrida",val:"4",unit:"km soltos",color:"blue"},
+      {label:"Acelerações",val:"3×15s",unit:"a ~4:30",color:"purple"},
+    ],
+    structure:[
+      {n:"1",label:"Shakeout",desc:"4 km muito soltos + 3 acelerações curtas a ritmo de prova.",pace:"6:20+",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+    ],
+    notes:[
+      {icon:"🍽️",text:"Jantar cedo, simples, com hidratos e pouca fibra. Sem álcool. Ecrãs desligados cedo."},
+    ]
+  },
+  {
+    id:6, name:"DOM", date:"20", full:"Domingo, 20 Dez",
+    type:"race", label:"GP NATAL 10K 🏁", color:"pink", km:13,
+    milestone:"Alvo 45:30 (4:33/km) · PR atual 47:00",
+    metrics:[
+      {label:"Alvo",val:"45:30",unit:"4:33/km",color:"amber"},
+      {label:"Passagem 5 km",val:"~22:50",unit:"com a subida do km 3",color:"blue"},
+      {label:"Piso",val:"<47:00",unit:"PR",color:"green"},
+      {label:"Sapatilhas",val:"Adios Pro 4",unit:"aquecer com elas",color:"purple"},
+    ],
+    structure:[
+      {n:"⏰",label:"Manhã",desc:"Pequeno-almoço ~3 h antes (bagel + doce + café). 400-500 ml de água até 75 min antes, depois só goles. WC cedo.",pace:"",paceUnit:"",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+      {n:"🔥",label:"Aquecimento (25 min antes)",desc:"15 min de trote + 5 min mobilidade/drills + 4 acelerações de 20 s até 4:30. Gel opcional 10-15 min antes. Na partida: manter-se em movimento.",pace:"6:30",paceUnit:"/km",color:"#4ade80",bg:"rgba(34,197,94,0.12)"},
+      {n:"1",label:"Km 1-2 · descida · TRAVADO",desc:"FC ≤165. Em 2025 saíste a 4:26 e pagaste na subida. Se a FC passar 168 → tira 5 s/km.",pace:"4:35–4:38",paceUnit:"/km",color:"#60a5fa",bg:"rgba(59,130,246,0.12)"},
+      {n:"2",label:"Km 3 · subida · PELO ESFORÇO",desc:"FC ≤172 no topo (em 2025: 183). Se chegares ao topo acima de 175 → 200-300 m a ~4:40 antes de retomar.",pace:"4:50–4:55",paceUnit:"/km",color:"#f87171",bg:"rgba(239,68,68,0.12)"},
+      {n:"3",label:"Km 4-8 · CRUZEIRO",desc:"FC 168-175. Aos 5 km: FC ≤168 e passagem ≤22:50 → baixa para 4:27-4:28. FC 176+ contínua → abranda 3-5 s/km.",pace:"4:28–4:32",paceUnit:"/km",color:"#fbbf24",bg:"rgba(245,158,11,0.12)"},
+      {n:"4",label:"Km 9 · subida curta",desc:"Segura o esforço. Se chegares ao topo abaixo de 176 → ataca a descida logo a seguir.",pace:"~4:40",paceUnit:"/km",color:"#f87171",bg:"rgba(239,68,68,0.12)"},
+      {n:"5",label:"Km 10 · TUDO",desc:"Sem teto de FC. Se ao km 8 a FC estava ≤174 e as pernas respondiam, o sprint começa ao km 8,5.",pace:"≤4:20",paceUnit:"/km",color:"#c084fc",bg:"rgba(168,85,247,0.12)"},
+    ],
+    notes:[
+      {icon:"🧠",text:"<strong>Até ao km 5 a prova não se ganha, mas pode perder-se.</strong> Depois do km 8, a FC alta é uma arma."},
+      {icon:"📤",text:"Envia-me o ficheiro no fim. Depois: mini férias com corrida leve, São Silvestre como fun run, e em janeiro o bloco híbrido."},
+    ]
+  }
+];
+
+const today = new Date();
+const dayMap = {1:0,2:1,3:2,4:3,5:4,6:5,0:6};
+const todayIdx = dayMap[today.getDay()];
+const weekStart = new Date(2026,11,14);
+const weekEnd   = new Date(2026,11,20,23,59);
+const isThisWeek = today >= weekStart && today <= weekEnd;
+const activeDay = isThisWeek ? todayIdx : 0;
+
+const strip = document.getElementById('weekStrip');
+days.forEach((d,i) => {
+  const btn = document.createElement('div');
+  const cls = d.type==='rest'?'rest':d.type==='both'?'has-both':d.type==='gym'?'has-gym':d.type==='race'?'has-race':d.type==='long'?'has-long':'has-run';
+  btn.className = `day-btn ${cls}${i===activeDay?' active':''}`;
+  const isToday = isThisWeek && i===todayIdx;
+  btn.innerHTML = `<div class="dname">${d.name}</div><div class="dnum">${d.date}${isToday?'<span class="today-dot"></span>':''}</div><div class="ddot"></div>`;
+  btn.addEventListener('click',() => selectDay(i));
+  strip.appendChild(btn);
+});
+
+const kmDone = days.slice(0, isThisWeek ? todayIdx : (today > weekEnd ? 7 : 0)).reduce((a,d) => a+d.km, 0);
+document.getElementById('progFill').style.width = `${(kmDone/TOTAL_KM)*100}%`;
+document.getElementById('progLabel').textContent = `${kmDone} / ${TOTAL_KM} km`;
+
+function selectDay(i) {
+  document.querySelectorAll('.day-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  renderDay(days[i]);
+}
+
+function renderDay(d) {
+  const el = document.getElementById('dayDetail');
+  const typeColors = {run:'#3b82f6',gym:'#22c55e',both:'#f59e0b',race:'#ec4899',long:'#f59e0b'};
+  const typeBg = {run:'rgba(59,130,246,0.15)',gym:'rgba(34,197,94,0.15)',both:'rgba(245,158,11,0.15)',race:'rgba(236,72,153,0.15)',long:'rgba(245,158,11,0.15)'};
+  const typeName = {run:'Corrida',gym:'Descanso',both:'Duplo',race:'Prova',long:'Long Run'};
+
+  let html = `<div class="detail-header">
+    <div><h2>${d.label}</h2><div class="detail-date">${d.full}</div></div>
+    <div class="tipo-badge" style="background:${typeBg[d.type]};color:${typeColors[d.type]}">${typeName[d.type]}</div>
+  </div>`;
+
+  if (d.milestone) html += `<div class="milestone">⚡ <div><strong>${d.milestone}</strong></div></div>`;
+
+  if (d.metrics) {
+    html += `<div class="metrics">`;
+    d.metrics.forEach(m => { html += `<div class="metric ${m.color}"><div class="m-label">${m.label}</div><div class="m-val">${m.val}</div><div class="m-sub">${m.unit}</div></div>`; });
+    html += `</div>`;
+  }
+
+  if (d.structure) {
+    html += `<div class="structure"><h3>Estrutura do treino</h3>`;
+    d.structure.forEach(s => {
+      html += `<div class="step">
+        <div class="step-num" style="background:${s.bg};color:${s.color}">${s.n}</div>
+        <div class="step-body"><div class="step-title">${s.label}</div><div class="step-desc">${s.desc}</div></div>
+        <div class="step-pace" style="color:${s.color}">${s.pace}<small>${s.paceUnit}</small></div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (d.notes) {
+    html += `<div class="notes"><div class="n-title">Notas do treino</div>`;
+    d.notes.forEach(n => { html += `<div class="note-item"><span class="ni">${n.icon}</span><span>${n.text}</span></div>`; });
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+selectDay(activeDay);
+</script>
+</body>
+</html>
